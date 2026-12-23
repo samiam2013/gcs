@@ -26,10 +26,14 @@
       <label><input type="checkbox" id="opt-infant"> Infant scale</label>
       <label><input type="checkbox" id="opt-nt"> Include not-testable (NT) cases</label>
       <label><input type="checkbox" id="opt-labels" checked> Show the criteria next to each score</label>
+      <label><input type="checkbox" id="opt-timer"> Show a timer</label>
     </details>
 
     <section aria-labelledby="scale">
-      <h2 id="scale" tabindex="-1"></h2>
+      <div class="row">
+        <h2 id="scale" tabindex="-1"></h2>
+        <span id="timer" role="timer" aria-label="Time on this question" hidden></span>
+      </div>
       <div id="prompt"></div>
     </section>
 
