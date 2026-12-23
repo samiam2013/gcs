@@ -2,6 +2,7 @@
 import { COMPONENTS, COMPONENT_NAMES, NT, SCALES, scoresFor } from './scales.mjs';
 import { makeDrill, makeScenario } from './generate.mjs';
 import { checkDocumentation, format, total } from './score.mjs';
+import { average, createStopwatch, formatTime } from './timer.mjs';
 
 const RECENT_LIMIT = 24;
 const $ = (id) => document.getElementById(id);
@@ -9,6 +10,10 @@ const $ = (id) => document.getElementById(id);
 let mode = 'scenario'; // 'scenario', 'drill' or 'document'
 let current = null;
 let recent = [];
+
+const stopwatch = createStopwatch(() => performance.now());
+const times = { scenario: [], drill: [], document: [] }; // this session only, in milliseconds
+let answering = false;
 
 /** Creates an element. Text is always set as text, never as HTML. */
 function el(tag, props = {}, ...children) {
@@ -41,6 +46,25 @@ function choiceText(scale, c, score) {
 const choices = (scale, c) => [...scoresFor(scale, c), ...($('opt-nt').checked ? [NT] : [])];
 const readScore = (value) => (value === NT ? NT : Number(value));
 
+function showTime() {
+  const text = formatTime(stopwatch.elapsed());
+  if ($('timer').textContent !== text) $('timer').textContent = text;
+}
+
+/** Stops the timer and returns a summary line, or null when the timer is off. */
+function recordTime() {
+  answering = false;
+  stopwatch.pause();
+  if (!$('opt-timer').checked) return null;
+  showTime();
+  const taken = times[mode];
+  taken.push(stopwatch.elapsed());
+  const summary = `Time: ${formatTime(taken.at(-1))}.`;
+  return taken.length > 1
+    ? `${summary} Average for this mode this session: ${formatTime(average(taken))} over ${taken.length} questions.`
+    : summary;
+}
+
 function next({ focus = true } = {}) {
   const drill = mode === 'drill';
   const make = drill ? makeDrill : makeScenario;
@@ -56,6 +80,11 @@ function next({ focus = true } = {}) {
   renderAnswer();
   $('feedback').hidden = true;
   $('answer').hidden = false;
+  answering = true;
+  stopwatch.restart();
+  if (document.hidden) stopwatch.pause();
+  $('timer').hidden = !$('opt-timer').checked;
+  showTime();
   if (focus) {
     window.scrollTo(0, 0);
     $('scale').focus({ preventScroll: true });
@@ -131,6 +160,7 @@ function explain(c, given, answer, detail) {
  * doc: for documentation mode, { text, issues } from the checker.
  */
 function showFeedback(given, doc = null) {
+  const time = recordTime();
   const scenario = mode !== 'drill';
   const answer = scenario ? current.answer : { [current.component]: current.answer };
   const asked = Object.keys(answer);
@@ -157,6 +187,7 @@ function showFeedback(given, doc = null) {
     blocks.push(el('div', {}, el('p', { className: 'older' },
       `${rule}Some agencies use a "T" suffix for intubated patients. Follow your local protocol.`)));
   }
+  if (time) blocks.push(el('div', {}, el('p', { className: 'older' }, time)));
   const button = el('button', { type: 'button', className: 'primary' }, 'Next');
   button.addEventListener('click', () => next());
 
@@ -193,6 +224,13 @@ $('options').addEventListener('change', (event) => {
   if (!options().scales.length) event.target.checked = true;
   next({ focus: false });
 });
+
+// Time away from the page does not count.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) stopwatch.pause();
+  else if (answering) stopwatch.resume();
+});
+setInterval(() => { if (answering && $('opt-timer').checked) showTime(); }, 250);
 
 for (const button of document.querySelectorAll('[data-mode]')) {
   button.addEventListener('click', () => {

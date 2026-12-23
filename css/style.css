@@ -31,6 +31,8 @@ main > section, details {
   border-radius: .5rem;
   padding: .875rem 1rem;
 }
+.row { display: flex; gap: 1rem; justify-content: space-between; }
+#timer { color: var(--muted); font-variant-numeric: tabular-nums; }
 summary { cursor: pointer; }
 details label { display: flex; gap: .625rem; align-items: center; min-height: 2.75rem; }
 p { margin: 0 0 .625rem; }
