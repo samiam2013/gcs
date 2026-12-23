@@ -305,6 +305,7 @@ $('options').addEventListener('change', (event) => {
   saveOptions(getStorage, Object.fromEntries(checkboxes.map((box) => [box.id, box.checked])));
   $('timer').hidden = !$('opt-timer').checked;
   showTime();
+  if (event.target.id === 'opt-timer') return; // nothing else to redraw
   if (!answering) return; // leave the feedback up; the next question uses the new options
   if (stillFits()) refreshAnswer();
   else next({ focus: false });
