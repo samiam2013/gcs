@@ -199,8 +199,8 @@ function showFeedback(given, doc = null) {
   if (doc) blocks.unshift(el('p', {}, 'You wrote ', el('b', {}, doc.text)));
   if (!writing.length && asked.some((c) => answer[c] === NT)) {
     const rule = scenario && total(answer) === null ? 'Give no total when a component is NT. ' : '';
-    blocks.push(el('div', {}, el('p', { className: 'older' },
-      `${rule}Some agencies use a "T" suffix for intubated patients. Follow your local protocol.`)));
+    const suffix = answer.V === NT ? 'Some agencies use a "T" suffix for intubated patients. ' : '';
+    blocks.push(el('div', {}, el('p', { className: 'older' }, `${rule}${suffix}Follow your local protocol.`)));
   }
   if (time) blocks.push(el('div', {}, el('p', { className: 'older' }, time)));
   const button = el('button', { type: 'button', className: 'primary' }, 'Next');

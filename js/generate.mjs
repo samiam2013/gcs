@@ -32,7 +32,7 @@ const RULES = {
   ],
   infant: [
     ['E', 3, 'V', 2], ['E', 4, 'V', 3], ['E', 3, 'M', 4],
-    ['V', 3, 'E', 2], ['V', 5, 'E', 3], ['V', 2, 'M', 2], ['V', 3, 'M', 4], ['V', 5, 'M', 5],
+    ['V', 3, 'E', 2], ['V', 4, 'E', 3], ['V', 2, 'M', 2], ['V', 3, 'M', 4], ['V', 5, 'M', 5],
     ['M', 5, 'E', 2], ['M', 6, 'E', 3], ['M', 5, 'V', 2], ['M', 6, 'V', 3],
   ],
 };
@@ -94,7 +94,8 @@ export function makeScenario(rng, options, recent = []) {
   for (const c of COMPONENTS) {
     details[c] = filled(answer[c] === NT
       ? cause
-      : pickFresh(rng, FINDINGS.filter((f) => f.scale === scale && f.component === c && f.score === answer[c]), recent), scale);
+      : pickFresh(rng, FINDINGS.filter((f) => f.scale === scale && f.component === c && f.score === answer[c]
+        && !cause?.excludes?.includes(f.id)), recent), scale);
   }
 
   const calls = CALLS.filter((call) => call.scale === scale && (!cause || call.setting === cause.setting));
