@@ -25,6 +25,7 @@ export function parse(text) {
 
   let rest = text
     .toUpperCase()
+    .replace(/[\u2010-\u2015\u2212]/g, '-') // phone keyboards swap in other dashes
     .replace(/\b(EYES?|VERBAL|MOTOR)\b/g, (word) => word[0])
     .replace(/([EVM])\s*[:=-]?\s*(NT|T(?![A-Z])|\d+)(T(?![A-Z]))?/g, (_, c, value, suffix) => {
       if (c in scores) problems.push(`${COMPONENT_NAMES[c]} is written more than once.`);
@@ -55,7 +56,7 @@ export function parse(text) {
 }
 
 /**
- * Checks typed documentation against the answer.
+ * Checks typed documentation against the answer. The total is optional, but must be right if given.
  * Each issue has a kind: 'format', 'scoring' or 'arithmetic'.
  */
 export function checkDocumentation(text, answer, scale) {
@@ -80,9 +81,7 @@ export function checkDocumentation(text, answer, scale) {
     const sum = total(parsed.scores); // the user's own scores, so one mistake is not counted twice
     if (sum === null && parsed.total !== null) {
       issues.push({ kind: 'format', message: 'Leave out the total when a component is NT.' });
-    } else if (sum !== null && parsed.total === null) {
-      issues.push({ kind: 'format', message: 'The total is missing.' });
-    } else if (sum !== parsed.total) {
+    } else if (parsed.total !== null && sum !== parsed.total) {
       issues.push({ kind: 'arithmetic', message: `Your scores add up to ${sum}, not ${parsed.total}.` });
     }
   }

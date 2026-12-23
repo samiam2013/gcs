@@ -10,6 +10,7 @@ Wording varies between sources, there are several pediatric scales, and local pr
 - **Infant scale:** the modified scale in the Merck Manual. The Adelaide scale on glasgowcomascale.org is different and is not used.
 - **Age:** infant scenarios use 6 to 11 months (old enough to babble and reach), and standard-scale scenarios use 9 years and up. This avoids ages where the choice of scale is debatable. Merck gives no cutoff; its "children" column matches the standard scale.
 - **NT:** record NT, never 1, and give no total when any component is NT.
+- **Total:** optional in typed documentation, but checked when given. The three components are required, because a total alone hides which one is impaired.
 - **"T" suffix** (such as `10T`): recognized, but explained as a local convention rather than accepted.
 - **Limb paralysis** is not an NT cause for motor, because the best response from any limb counts.
 

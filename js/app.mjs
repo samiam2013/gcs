@@ -1,12 +1,12 @@
 // UI only. Scoring and content live in the other modules.
 import { COMPONENTS, COMPONENT_NAMES, NT, SCALES, scoresFor } from './scales.mjs';
 import { makeDrill, makeScenario } from './generate.mjs';
-import { format, total } from './score.mjs';
+import { checkDocumentation, format, total } from './score.mjs';
 
 const RECENT_LIMIT = 24;
 const $ = (id) => document.getElementById(id);
 
-let mode = 'scenario';
+let mode = 'scenario'; // 'scenario', 'drill' or 'document'
 let current = null;
 let recent = [];
 
@@ -42,15 +42,16 @@ const choices = (scale, c) => [...scoresFor(scale, c), ...($('opt-nt').checked ?
 const readScore = (value) => (value === NT ? NT : Number(value));
 
 function next({ focus = true } = {}) {
-  const make = mode === 'scenario' ? makeScenario : makeDrill;
+  const drill = mode === 'drill';
+  const make = drill ? makeDrill : makeScenario;
   current = make(Math.random, options(), recent);
-  const used = mode === 'scenario' ? current.findings.map((f) => f.id) : [current.finding.id];
+  const used = drill ? [current.finding.id] : current.findings.map((f) => f.id);
   recent = [...recent, ...used].slice(-RECENT_LIMIT);
 
   $('scale').textContent = SCALES[current.scale].label;
-  $('prompt').replaceChildren(...(mode === 'scenario'
-    ? [current.intro, ...current.findings.map((f) => f.text)]
-    : [current.finding.text]).map((text) => el('p', {}, text)));
+  $('prompt').replaceChildren(...(drill
+    ? [current.finding.text]
+    : [current.intro, ...current.findings.map((f) => f.text)]).map((text) => el('p', {}, text)));
 
   renderAnswer();
   $('feedback').hidden = true;
@@ -61,10 +62,39 @@ function next({ focus = true } = {}) {
   }
 }
 
+/** A collapsed list of the criteria, for looking up scores while typing. */
+function scaleReference() {
+  const list = el('dl');
+  for (const c of COMPONENTS) for (const score of choices(current.scale, c)) {
+    const { label, older } = criterion(current.scale, c, score);
+    list.append(el('dt', {}, `${c}${score}`), el('dd', {}, older ? `${label} (${older})` : label));
+  }
+  return el('details', {}, el('summary', {}, 'Look up the criteria'), list);
+}
+
+function renderDocument(form) {
+  const input = el('input', {
+    type: 'text', id: 'doc', name: 'doc', required: true,
+    autocomplete: 'off', autocapitalize: 'characters', spellcheck: false,
+  });
+  input.setAttribute('aria-describedby', 'doc-hint');
+  const hint = 'Give each component, such as E4 V5 M6. You can add the total: E4 V5 M6 = 15.'
+    + ($('opt-nt').checked ? ' Use NT for a component you cannot test, such as VNT.' : '');
+  form.replaceChildren(
+    el('div', {},
+      el('label', { htmlFor: 'doc' }, el('b', {}, 'Write the GCS for your report')),
+      el('p', { id: 'doc-hint', className: 'older' }, hint),
+      input),
+    el('button', { type: 'submit', className: 'primary' }, 'Check'),
+    ...($('opt-labels').checked ? [scaleReference()] : []));
+}
+
 function renderAnswer() {
   const form = $('answer');
   form.classList.toggle('no-labels', !$('opt-labels').checked);
-  if (mode === 'scenario') {
+  if (mode === 'document') {
+    renderDocument(form);
+  } else if (mode === 'scenario') {
     const submit = el('button', { type: 'submit', className: 'primary', disabled: true }, 'Check');
     form.replaceChildren(...COMPONENTS.map((c) => el('fieldset', {},
       el('legend', {}, COMPONENT_NAMES[c]),
@@ -87,7 +117,7 @@ function explain(c, given, answer, detail) {
   const { label } = criterion(current.scale, c, answer);
   const block = el('div', {},
     el('p', { className: `verdict ${right ? 'right' : 'wrong'}` },
-      right ? `✓ ${COMPONENT_NAMES[c]} ${answer}: ${label}` : `✗ ${COMPONENT_NAMES[c]} is ${answer}: ${label}. You chose ${given}.`),
+      right ? `✓ ${COMPONENT_NAMES[c]} ${answer}: ${label}` : `✗ ${COMPONENT_NAMES[c]} is ${answer}: ${label}.${given === undefined ? '' : ` Your answer: ${given}.`}`),
     el('p', {}, detail.why));
   if (mode === 'drill' && detail.confusedWith) {
     const other = criterion(current.scale, c, detail.confusedWith);
@@ -96,20 +126,33 @@ function explain(c, given, answer, detail) {
   return block;
 }
 
-function showFeedback(given) {
-  const scenario = mode === 'scenario';
+/**
+ * given: the user's score for each component.
+ * doc: for documentation mode, { text, issues } from the checker.
+ */
+function showFeedback(given, doc = null) {
+  const scenario = mode !== 'drill';
   const answer = scenario ? current.answer : { [current.component]: current.answer };
   const asked = Object.keys(answer);
   const correct = asked.filter((c) => given[c] === answer[c]).length;
 
+  const verdict = doc ? !doc.issues.length : correct === asked.length;
   const heading = el('h2', { id: 'result', tabIndex: -1 },
-    scenario ? `${correct} of 3 correct` : correct ? 'Correct' : 'Not quite');
+    mode === 'scenario' ? `${correct} of 3 correct` : verdict ? 'Correct' : 'Not quite');
   const blocks = asked.map((c) => explain(c, given[c], answer[c], scenario ? current.details[c] : current.finding));
 
+  // Scoring mistakes are covered by the component blocks above.
+  const writing = doc ? doc.issues.filter((issue) => issue.kind !== 'scoring') : [];
+  if (writing.length) {
+    const names = { format: 'Format', arithmetic: 'Arithmetic' };
+    blocks.unshift(el('div', {}, ...writing.map(({ kind, message }) =>
+      el('p', {}, el('b', { className: 'wrong' }, `✗ ${names[kind]}: `), message))));
+  }
   if (scenario) {
     blocks.unshift(el('p', {}, 'Document it as ', el('b', {}, format(answer))));
   }
-  if (asked.some((c) => answer[c] === NT)) {
+  if (doc) blocks.unshift(el('p', {}, 'You wrote ', el('b', {}, doc.text)));
+  if (!writing.length && asked.some((c) => answer[c] === NT)) {
     const rule = scenario && total(answer) === null ? 'Give no total when a component is NT. ' : '';
     blocks.push(el('div', {}, el('p', { className: 'older' },
       `${rule}Some agencies use a "T" suffix for intubated patients. Follow your local protocol.`)));
@@ -126,12 +169,20 @@ function showFeedback(given) {
 $('answer').addEventListener('submit', (event) => {
   event.preventDefault();
   const data = new FormData($('answer'));
+  if (mode === 'document') {
+    const text = data.get('doc').trim();
+    if (!text) return;
+    const { issues, parsed } = checkDocumentation(text, current.answer, current.scale);
+    showFeedback(parsed.scores, { text, issues });
+    return;
+  }
   if (COMPONENTS.every((c) => data.has(c))) {
     showFeedback(Object.fromEntries(COMPONENTS.map((c) => [c, readScore(data.get(c))])));
   }
 });
 
 $('answer').addEventListener('change', () => {
+  if (mode !== 'scenario') return;
   const data = new FormData($('answer'));
   const submit = $('answer').querySelector('[type=submit]');
   if (submit) submit.disabled = !COMPONENTS.every((c) => data.has(c));

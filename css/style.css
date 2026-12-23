@@ -79,6 +79,20 @@ legend { padding: 0 0 .375rem; font-weight: 600; }
 .no-labels fieldset { grid-template-columns: repeat(4, 1fr); }
 .no-labels .choice { padding: .375rem .625rem; gap: .5rem; }
 
+input[type="text"] {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: .5rem .875rem;
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin: .5rem 0 0; }
+dt { font-weight: 600; }
+dd { margin: 0; }
+
 .verdict { font-weight: 600; }
 .right { color: var(--right); }
 .wrong { color: var(--wrong); }
