@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>GCS Practice</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.mjs"></script>
+</head>
+<body>
+  <header>
+    <h1>GCS Practice</h1>
+    <nav aria-label="Practice mode">
+      <button type="button" data-mode="scenario" aria-pressed="true">Scenario</button>
+      <button type="button" data-mode="drill" aria-pressed="false">Drill</button>
+    </nav>
+  </header>
+
+  <main>
+    <details id="options">
+      <summary>Options</summary>
+      <label><input type="checkbox" id="opt-adult" checked> Standard scale (adults and older children)</label>
+      <label><input type="checkbox" id="opt-infant"> Infant scale</label>
+      <label><input type="checkbox" id="opt-nt"> Include not-testable (NT) cases</label>
+      <label><input type="checkbox" id="opt-labels" checked> Show the criteria next to each score</label>
+    </details>
+
+    <section aria-labelledby="scale">
+      <h2 id="scale" tabindex="-1"></h2>
+      <div id="prompt"></div>
+    </section>
+
+    <form id="answer"></form>
+    <section id="feedback" hidden aria-labelledby="result"></section>
+  </main>
+
+  <footer>For training only. Follow your course and local protocol when treating patients.</footer>
+  <noscript>This app needs JavaScript.</noscript>
+</body>
+</html>
