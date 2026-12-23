@@ -15,4 +15,4 @@ Static web app for practicing Glasgow Coma Scale scoring. See `docs/plan.md` and
 
 ## Commands
 - Test: `node --test`
-- Run: `python3 -m http.server 8000 --bind 127.0.0.1`, then open http://localhost:8000
+- Run: `./open.sh [port]` serves the app on localhost (default port 8000) and opens the browser
