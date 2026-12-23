@@ -17,7 +17,7 @@ const isPart = (part, whole) => isCount(part) && isCount(whole) && part <= whole
 function isValid(stats) {
   return stats?.version === VERSION
     && COMPONENTS.every((c) => isPart(stats.components?.[c]?.right, stats.components?.[c]?.asked))
-    && typeof stats.findings === 'object' && stats.findings !== null
+    && typeof stats.findings === 'object' && stats.findings !== null && !Array.isArray(stats.findings)
     && Object.values(stats.findings).every((f) => isPart(f?.missed, f?.seen));
 }
 

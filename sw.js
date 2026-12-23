@@ -1,6 +1,6 @@
 // Caches the app so it works offline. See docs/decisions/0004-local-only-storage-and-offline.md
 // VERSION is a hash of the files below. `node --test` fails with the right value when they change.
-const VERSION = 'dc30b5df8d55';
+const VERSION = '2ffc09598fb1';
 const ASSETS = [
   './',
   'manifest.webmanifest',
@@ -12,6 +12,7 @@ const ASSETS = [
   'js/app.mjs',
   'js/findings.mjs',
   'js/generate.mjs',
+  'js/preferences.mjs',
   'js/scales.mjs',
   'js/score.mjs',
   'js/stats.mjs',
@@ -33,7 +34,10 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // index.html is cached as './', so both addresses must give the same copy.
+  const isIndex = event.request.mode === 'navigate'
+    && new URL(event.request.url).pathname === new URL('index.html', self.location.href).pathname;
   event.respondWith(caches.open(CACHE)
-    .then((cache) => cache.match(event.request, { ignoreSearch: true }))
+    .then((cache) => cache.match(isIndex ? './' : event.request, { ignoreSearch: true }))
     .then((cached) => cached ?? fetch(event.request)));
 });

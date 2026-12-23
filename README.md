@@ -9,7 +9,7 @@ Practice scoring and documenting the Glasgow Coma Scale. Works on a phone, and o
 - **Drill:** score one finding at a time.
 - **Document:** type the score as you would in a report, such as `E3 V3 M4 = 10`.
 
-Options add an infant scale, not-testable (NT) cases and a timer. Progress is saved only in your browser.
+Options add an infant scale, not-testable (NT) cases and a timer. Progress and options are saved only in your browser.
 
 ## Run it
 Needs Python 3, with nothing to install:

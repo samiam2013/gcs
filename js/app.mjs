@@ -4,6 +4,7 @@ import { findingById, makeDrill, makeScenario } from './generate.mjs';
 import { checkDocumentation, format, total } from './score.mjs';
 import { average, createStopwatch, formatTime } from './timer.mjs';
 import { createStore, mostMissed } from './stats.mjs';
+import { loadOptions, saveOptions } from './preferences.mjs';
 
 const RECENT_LIMIT = 24;
 const MISSED_LIMIT = 5;
@@ -16,7 +17,9 @@ let recent = [];
 const stopwatch = createStopwatch(() => performance.now());
 const times = { scenario: [], drill: [], document: [] }; // this session only, in milliseconds
 let answering = false;
-const store = createStore(() => window.localStorage);
+const getStorage = () => window.localStorage;
+const store = createStore(getStorage);
+const checkboxes = [...$('options').querySelectorAll('input')];
 
 /** Creates an element. Text is always set as text, never as HTML. */
 function el(tag, props = {}, ...children) {
@@ -144,6 +147,28 @@ function renderAnswer() {
   }
 }
 
+function updateSubmit() {
+  if (mode !== 'scenario') return;
+  const data = new FormData($('answer'));
+  $('answer').querySelector('[type=submit]').disabled = !COMPONENTS.every((c) => data.has(c));
+}
+
+/** Redraws the answer form for changed options, keeping what the user has entered. */
+function refreshAnswer() {
+  const form = $('answer');
+  const entered = [...new FormData(form)];
+  renderAnswer();
+  for (const [name, value] of entered) form.elements[name].value = value;
+  updateSubmit();
+}
+
+/** Whether the current question could still be asked with the chosen scales and NT setting. */
+function stillFits() {
+  const { scales, nt } = options();
+  const scores = mode === 'drill' ? [current.answer] : Object.values(current.answer);
+  return scales.includes(current.scale) && (nt || !scores.includes(NT));
+}
+
 function explain(c, given, answer, detail) {
   const right = given === answer;
   const { label } = criterion(current.scale, c, answer);
@@ -229,13 +254,13 @@ function renderStats() {
     body.replaceChildren(el('p', {}, 'Answer a question to see your accuracy here.'));
     return;
   }
-  const row = (cells, first = 'td') => el('tr', {},
-    ...cells.map((cell, i) => el(i === 0 ? 'th' : first, { scope: i === 0 && first === 'td' ? 'row' : 'col' }, String(cell))));
+  const header = (scope, text) => el('th', { scope }, text);
   const table = el('table', {},
-    el('thead', {}, row(['Component', 'Correct', 'Accuracy'], 'th')),
+    el('thead', {}, el('tr', {}, ...['Component', 'Correct', 'Accuracy'].map((text) => header('col', text)))),
     el('tbody', {}, ...COMPONENTS.map((c) => {
       const { asked, right } = stats.components[c];
-      return row([COMPONENT_NAMES[c], `${right} of ${asked}`, asked ? `${Math.round((100 * right) / asked)}%` : '–']);
+      return el('tr', {}, header('row', COMPONENT_NAMES[c]), el('td', {}, `${right} of ${asked}`),
+        el('td', {}, asked ? `${Math.round((100 * right) / asked)}%` : '–'));
     })));
 
   const missed = mostMissed(stats).map(describeMissed).filter(Boolean).slice(0, MISSED_LIMIT);
@@ -269,17 +294,21 @@ $('answer').addEventListener('submit', (event) => {
   }
 });
 
-$('answer').addEventListener('change', () => {
-  if (mode !== 'scenario') return;
-  const data = new FormData($('answer'));
-  const submit = $('answer').querySelector('[type=submit]');
-  if (submit) submit.disabled = !COMPONENTS.every((c) => data.has(c));
-});
+$('answer').addEventListener('change', updateSubmit);
 
 $('options').addEventListener('change', (event) => {
   // At least one scale must stay selected.
-  if (!options().scales.length) event.target.checked = true;
-  next({ focus: false });
+  if (!options().scales.length) {
+    event.target.checked = true;
+    return;
+  }
+  saveOptions(getStorage, Object.fromEntries(checkboxes.map((box) => [box.id, box.checked])));
+  $('timer').hidden = !$('opt-timer').checked;
+  showTime();
+  if (event.target.id === 'opt-timer') return; // nothing else to redraw
+  if (!answering) return; // leave the feedback up; the next question uses the new options
+  if (stillFits()) refreshAnswer();
+  else next({ focus: false });
 });
 
 // Time away from the page does not count.
@@ -300,6 +329,10 @@ for (const button of document.querySelectorAll('[data-mode]')) {
     next();
   });
 }
+
+const saved = loadOptions(getStorage, Object.fromEntries(checkboxes.map((box) => [box.id, box.defaultChecked])));
+for (const box of checkboxes) box.checked = saved[box.id];
+if (!options().scales.length) $('opt-adult').checked = true;
 
 next({ focus: false });
 renderStats();

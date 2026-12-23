@@ -42,7 +42,8 @@ test('store saves, reloads, resets and merges with other tabs', () => {
 test('damaged data is ignored', () => {
   for (const bad of ['', '{', 'null', '[]', '{"version":2}', '{"version":1}',
     JSON.stringify({ ...emptyStats(), findings: { e: { seen: 1, missed: 5 } } }),
-    JSON.stringify({ ...emptyStats(), findings: { e: null } })]) {
+    JSON.stringify({ ...emptyStats(), findings: { e: null } }),
+    JSON.stringify({ ...emptyStats(), findings: [] })]) {
     const store = createStore(() => fakeStorage(bad));
     assert.deepEqual(store.read(), emptyStats(), bad);
   }
