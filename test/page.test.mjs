@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const files = ['index.html', 'manifest.webmanifest', ...['js', 'css'].flatMap((dir) =>
+const files = ['index.html', 'sw.js', 'manifest.webmanifest', ...['js', 'css'].flatMap((dir) =>
   readdirSync(new URL(`../${dir}`, import.meta.url)).map((name) => `${dir}/${name}`))];
 
 test('the app loads nothing external and has no npm files', () => {
