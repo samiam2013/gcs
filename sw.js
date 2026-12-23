@@ -35,7 +35,8 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   // index.html is cached as './', so both addresses must give the same copy.
-  const isIndex = event.request.mode === 'navigate' && new URL(event.request.url).pathname.endsWith('/index.html');
+  const isIndex = event.request.mode === 'navigate'
+    && new URL(event.request.url).pathname === new URL('index.html', self.location.href).pathname;
   event.respondWith(caches.open(CACHE)
     .then((cache) => cache.match(isIndex ? './' : event.request, { ignoreSearch: true }))
     .then((cached) => cached ?? fetch(event.request)));

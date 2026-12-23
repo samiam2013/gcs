@@ -33,7 +33,7 @@ test('the page opens offline at both of its addresses', async () => {
   };
   runInNewContext(worker, {
     URL,
-    self: { addEventListener: (type, handler) => { handlers[type] = handler; } },
+    self: { location: { href: `${base}sw.js` }, addEventListener: (type, handler) => { handlers[type] = handler; } },
     caches: { open: async () => cache },
     fetch: async () => { throw new Error('offline'); },
   });
@@ -44,4 +44,5 @@ test('the page opens offline at both of its addresses', async () => {
   assert.equal(await open('index.html'), '/gcs/');
   assert.equal(await open('index.html?from=home'), '/gcs/');
   await assert.rejects(open('missing.html'), /offline/);
+  await assert.rejects(open('sub/index.html'), /offline/, 'only the index.html beside the worker');
 });
