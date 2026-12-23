@@ -27,13 +27,17 @@ export function parse(text) {
     .toUpperCase()
     .replace(/[\u2010-\u2015\u2212]/g, '-') // phone keyboards swap in other dashes
     .replace(/\b(EYES?|VERBAL|MOTOR)\b/g, (word) => word[0])
-    .replace(/([EVM])\s*[:=-]?\s*(NT|T(?![A-Z])|\d+)(T(?![A-Z]))?/g, (_, c, value, suffix) => {
+    .replace(/\b(GCS|TOTAL|SCORE)(?![A-Z])/g, ' ')
+    .replace(/([EVM])\s*[:=-]?\s*(NT|T(?![A-Z])|\d+)(T(?![A-Z]))?/g, (match, c, value, suffix, offset, whole) => {
+      // Skip a letter inside a word, such as "patiENT", but not one straight after NT, as in "E4VNTM6".
+      // This is not a lookbehind in the pattern, because Safari before 16.4 cannot load one.
+      const before = whole.slice(0, offset);
+      if (/[A-Z]$/.test(before) && !before.endsWith('NT')) return match;
       if (c in scores) problems.push(`${COMPONENT_NAMES[c]} is written more than once.`);
       if (value === 'T' || suffix) tSuffix = true;
       scores[c] = value === 'NT' || value === 'T' || suffix ? NT : Number(value);
       return ' ';
     })
-    .replace(/\b(GCS|TOTAL|SCORE)\b/g, ' ')
     .replace(/(\d)\s*\/\s*15\b/, '$1') // "10/15"
     .replace(/[\s=:;,.()+/-]+/g, ' ')
     .trim();
