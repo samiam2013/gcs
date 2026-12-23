@@ -95,6 +95,13 @@ dl { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; margin:
 dt { font-weight: 600; }
 dd { margin: 0; }
 
+table { width: 100%; border-collapse: collapse; margin: .5rem 0 1rem; }
+th, td { padding: .375rem .5rem .375rem 0; border-bottom: 1px solid var(--line); text-align: left; }
+th + td, td + td, th + th { text-align: right; font-variant-numeric: tabular-nums; }
+h3 { font-size: 1rem; margin: 0 0 .5rem; }
+#stats ol { margin: 0 0 1rem; padding-left: 1.5rem; }
+#stats li { margin-bottom: .5rem; }
+
 .verdict { font-weight: 600; }
 .right { color: var(--right); }
 .wrong { color: var(--wrong); }

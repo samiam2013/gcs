@@ -65,6 +65,12 @@ function fill(text, scale) {
   return text.replaceAll('{P}', `The ${noun}`).replaceAll('{p}', `the ${noun}`);
 }
 
+/** The finding or NT cause with this id, or null if it no longer exists. */
+export function findingById(id) {
+  const item = [...FINDINGS, ...NT_CAUSES].find((f) => f.id === id);
+  return item ? filled(item, item.scale ?? 'adult') : null;
+}
+
 const filled = (item, scale) => ({ ...item, text: fill(item.text, scale) });
 
 /**
