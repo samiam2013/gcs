@@ -1,14 +1,28 @@
+/* Not light-dark(), which needs Safari 17.5. */
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f6f7f8, #14181c);
-  --card: light-dark(#ffffff, #1e2429);
-  --text: light-dark(#1a2026, #e8ecef);
-  --muted: light-dark(#56616b, #a3aeb8);
-  --line: light-dark(#c3cad1, #46515b);
-  --accent: light-dark(#0b5cad, #7db8f5);
-  --on-accent: light-dark(#ffffff, #10202f);
-  --right: light-dark(#17693a, #7fd6a0);
-  --wrong: light-dark(#ae2318, #ff9d92);
+  --bg: #f6f7f8;
+  --card: #ffffff;
+  --text: #1a2026;
+  --muted: #56616b;
+  --line: #c3cad1;
+  --accent: #0b5cad;
+  --on-accent: #ffffff;
+  --right: #17693a;
+  --wrong: #ae2318;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14181c;
+    --card: #1e2429;
+    --text: #e8ecef;
+    --muted: #a3aeb8;
+    --line: #46515b;
+    --accent: #7db8f5;
+    --on-accent: #10202f;
+    --right: #7fd6a0;
+    --wrong: #ff9d92;
+  }
 }
 * { box-sizing: border-box; }
 body {
@@ -79,6 +93,8 @@ legend { padding: 0 0 .375rem; font-weight: 600; }
 .choice input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--accent); }
 .choice b { flex: none; min-width: 1.625rem; }
 .no-labels fieldset { grid-template-columns: repeat(4, 1fr); }
+/* Four columns are too narrow for a radio button and "NT" below this. */
+@media (max-width: 22rem) { .no-labels fieldset { grid-template-columns: repeat(3, 1fr); } }
 .no-labels .choice { padding: .375rem .625rem; gap: .5rem; }
 
 input[type="text"] {
