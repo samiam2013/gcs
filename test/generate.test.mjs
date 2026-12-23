@@ -33,6 +33,17 @@ test('verbal and motor findings do not mention the eyes', () => {
   for (const f of FINDINGS) if (f.component !== 'E') assert.doesNotMatch(f.text, /\beye/i, f.id);
 });
 
+test('findings fit any scene, scale and combination', () => {
+  for (const f of FINDINGS) {
+    assert.doesNotMatch(f.text, /ambulance/i, f.id);
+    if (f.scale === 'infant') assert.doesNotMatch(f.text, /trapezius/i, f.id);
+    // Faces can move at eye 1 and verbal 1, so motor 1 must be about the limbs.
+    if (f.component === 'M' && f.score === 1) assert.match(f.text, /limb|\barms?\b/, f.id);
+  }
+  const ids = FINDINGS.map((f) => f.id);
+  for (const id of NT_CAUSES.flatMap((cause) => cause.excludes ?? [])) assert.ok(ids.includes(id), id);
+});
+
 test('every total from 3 to 15 is reachable on both scales', () => {
   for (const scale of Object.keys(SCALES)) {
     const totals = [...new Set(combinations(scale).map(total))].sort((a, b) => a - b);
@@ -63,6 +74,10 @@ test('generated scenarios are consistent', () => {
     const hasNt = COMPONENTS.some((c) => s.answer[c] === NT);
     assert.equal(total(s.answer) === null, hasNt);
     totals.add(total(s.answer));
+    const used = s.findings.map((f) => f.id);
+    for (const { id, excludes = [] } of NT_CAUSES) {
+      if (used.includes(id)) assert.ok(!excludes.some((other) => used.includes(other)), used.join(' '));
+    }
     for (const c of COMPONENTS) {
       if (s.answer[c] === NT) assert.ok(s.details[c].components.includes(c));
       else assert.equal(s.details[c].score, s.answer[c]);

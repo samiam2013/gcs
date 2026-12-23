@@ -15,7 +15,7 @@ const EYE = {
   3: [
     ['greeting', "{P}'s eyes are closed. They open when you say hello.", 'Speech was the stimulus. No touch or pressure was needed.', 4],
     ['shout', "{P}'s eyes stay closed at a normal speaking voice, then open when you shout.", 'A raised voice is still sound.', 2],
-    ['door', "{P}'s eyes are closed until the ambulance door slams, then they open.", 'Any sound counts, not only speech.', 4],
+    ['door', "{P}'s eyes are closed until something heavy drops loudly nearby, then they open.", 'Any sound counts, not only speech.', 4],
     ['drifts', "{P}'s eyes open when you speak, then drift shut each time you stop.", 'They need sound to open again, so this is not spontaneous.', 4],
   ],
   2: [
@@ -30,6 +30,14 @@ const EYE = {
     ['grimace', "{P}'s eyes stay tightly shut through shouting and nail bed pressure, though the face grimaces.", 'A grimace is not eye opening.', 2],
     ['no-change', "{P}'s eyes are closed, with no swelling. Loud sound and firm pressure do not open them.", 'Nothing prevents opening, so this is a true 1 and not NT.', 2],
   ],
+};
+
+// Same eye findings, but without a trapezius squeeze, which the infant motor findings avoid too.
+const reword = (rows, slug, text) => rows.map((row) => (row[0] === slug ? [slug, text, ...row.slice(2)] : row));
+const INFANT_EYE = {
+  ...EYE,
+  2: reword(EYE[2], 'trapezius', "{P}'s eyes do not open to loud speech. They open with firm toe pressure."), // slug kept for saved statistics
+  1: reword(EYE[1], 'nothing', "{P}'s eyes stay closed to shouting, nail bed pressure and firm toe pressure."),
 };
 
 const ADULT_VERBAL = {
@@ -98,7 +106,7 @@ const ADULT_MOTOR = {
   ],
   1: [
     ['limp', "{P}'s arms and legs stay limp with nail bed pressure and a trapezius squeeze.", 'No movement to an adequate stimulus.', 2],
-    ['still', '{P} does not move at all to commands or firm pressure at several sites.', 'Several sites were tried, with no response.', 2],
+    ['still', '{P} does not move any limb to commands or firm pressure at several sites.', 'Several sites were tried, with no response.', 2],
     ['drop', "{P}'s lifted arm drops straight back down. Pressure on both sides causes no movement.", 'Falling with gravity is not a response.', 2],
     ['no-drugs', '{P} has had no paralytic drugs, and no limb moves with firm pressure.', 'Nothing prevents testing, so this is 1 and not NT.', 2],
   ],
@@ -169,9 +177,9 @@ const INFANT_MOTOR = {
     ['one-arm', "With pressure, {p}'s right arm does nothing and the left arm straightens stiffly.", 'Score the best side.', 1],
   ],
   1: [
-    ['limp', '{P} is limp, with no movement to touch or firm pressure.', 'No response to an adequate stimulus.', 2],
+    ['limp', "{P}'s arms and legs are limp, with no movement to touch or firm pressure.", 'No response to an adequate stimulus.', 2],
     ['drop', "{P}'s lifted arm falls back down, and firm pressure causes no movement.", 'Falling with gravity is not a response.', 2],
-    ['sites', '{P} does not move with firm pressure on either hand or foot.', 'Several sites were tried, with no response.', 2],
+    ['sites', '{P} does not move any limb with firm pressure on either hand or foot.', 'Several sites were tried, with no response.', 2],
     ['no-drugs', '{P} has had no paralytic drugs, and no limb moves with firm pressure.', 'Nothing prevents testing, so this is 1 and not NT.', 2],
   ],
 };
@@ -186,12 +194,13 @@ export const FINDINGS = [
   ...expand('adult', 'E', EYE),
   ...expand('adult', 'V', ADULT_VERBAL),
   ...expand('adult', 'M', ADULT_MOTOR),
-  ...expand('infant', 'E', EYE),
+  ...expand('infant', 'E', INFANT_EYE),
   ...expand('infant', 'V', INFANT_VERBAL),
   ...expand('infant', 'M', INFANT_MOTOR),
 ];
 
 // Reasons a component cannot be tested. `setting` limits which call descriptions fit.
+// `excludes` lists findings that do not make sense alongside the cause.
 export const NT_CAUSES = [
   {
     id: 'nt-swollen', components: ['E'], setting: 'trauma',
@@ -205,6 +214,7 @@ export const NT_CAUSES = [
   },
   {
     id: 'nt-intubated', components: ['V'], setting: 'transfer',
+    excludes: ['adult-M6-tongue', 'infant-M6-toy'],
     text: '{P} has an endotracheal tube in place.',
     why: 'The tube prevents speech. Eye and motor can still be tested.',
   },

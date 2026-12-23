@@ -94,7 +94,8 @@ export function makeScenario(rng, options, recent = []) {
   for (const c of COMPONENTS) {
     details[c] = filled(answer[c] === NT
       ? cause
-      : pickFresh(rng, FINDINGS.filter((f) => f.scale === scale && f.component === c && f.score === answer[c]), recent), scale);
+      : pickFresh(rng, FINDINGS.filter((f) => f.scale === scale && f.component === c && f.score === answer[c]
+        && !cause?.excludes?.includes(f.id)), recent), scale);
   }
 
   const calls = CALLS.filter((call) => call.scale === scale && (!cause || call.setting === cause.setting));
