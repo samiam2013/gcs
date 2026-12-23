@@ -4,6 +4,7 @@ import { findingById, makeDrill, makeScenario } from './generate.mjs';
 import { checkDocumentation, format, total } from './score.mjs';
 import { average, createStopwatch, formatTime } from './timer.mjs';
 import { createStore, mostMissed } from './stats.mjs';
+import { loadOptions, saveOptions } from './preferences.mjs';
 
 const RECENT_LIMIT = 24;
 const MISSED_LIMIT = 5;
@@ -16,7 +17,9 @@ let recent = [];
 const stopwatch = createStopwatch(() => performance.now());
 const times = { scenario: [], drill: [], document: [] }; // this session only, in milliseconds
 let answering = false;
-const store = createStore(() => window.localStorage);
+const getStorage = () => window.localStorage;
+const store = createStore(getStorage);
+const checkboxes = [...$('options').querySelectorAll('input')];
 
 /** Creates an element. Text is always set as text, never as HTML. */
 function el(tag, props = {}, ...children) {
@@ -299,6 +302,7 @@ $('options').addEventListener('change', (event) => {
     event.target.checked = true;
     return;
   }
+  saveOptions(getStorage, Object.fromEntries(checkboxes.map((box) => [box.id, box.checked])));
   $('timer').hidden = !$('opt-timer').checked;
   showTime();
   if (!answering) return; // leave the feedback up; the next question uses the new options
@@ -324,6 +328,10 @@ for (const button of document.querySelectorAll('[data-mode]')) {
     next();
   });
 }
+
+const saved = loadOptions(getStorage, Object.fromEntries(checkboxes.map((box) => [box.id, box.defaultChecked])));
+for (const box of checkboxes) box.checked = saved[box.id];
+if (!options().scales.length) $('opt-adult').checked = true;
 
 next({ focus: false });
 renderStats();
