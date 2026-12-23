@@ -299,3 +299,8 @@ for (const button of document.querySelectorAll('[data-mode]')) {
 
 next({ focus: false });
 renderStats();
+
+// Offline support. Skipped on localhost, where a cached copy would hide edits.
+if ('serviceWorker' in navigator && !['localhost', '127.0.0.1'].includes(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {}); // the app still works online without it
+}
