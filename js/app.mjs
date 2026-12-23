@@ -251,13 +251,13 @@ function renderStats() {
     body.replaceChildren(el('p', {}, 'Answer a question to see your accuracy here.'));
     return;
   }
-  const row = (cells, first = 'td') => el('tr', {},
-    ...cells.map((cell, i) => el(i === 0 ? 'th' : first, { scope: i === 0 && first === 'td' ? 'row' : 'col' }, String(cell))));
+  const header = (scope, text) => el('th', { scope }, text);
   const table = el('table', {},
-    el('thead', {}, row(['Component', 'Correct', 'Accuracy'], 'th')),
+    el('thead', {}, el('tr', {}, ...['Component', 'Correct', 'Accuracy'].map((text) => header('col', text)))),
     el('tbody', {}, ...COMPONENTS.map((c) => {
       const { asked, right } = stats.components[c];
-      return row([COMPONENT_NAMES[c], `${right} of ${asked}`, asked ? `${Math.round((100 * right) / asked)}%` : '–']);
+      return el('tr', {}, header('row', COMPONENT_NAMES[c]), el('td', {}, `${right} of ${asked}`),
+        el('td', {}, asked ? `${Math.round((100 * right) / asked)}%` : '–'));
     })));
 
   const missed = mostMissed(stats).map(describeMissed).filter(Boolean).slice(0, MISSED_LIMIT);
