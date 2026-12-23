@@ -45,6 +45,7 @@ test('implausible combinations are rejected', () => {
   assert.equal(compatible('adult', { E: 4, V: 5, M: 2 }), false);
   assert.equal(compatible('adult', { E: NT, V: 5, M: 6 }), true);
   assert.equal(compatible('infant', { E: 1, V: 5, M: 6 }), false);
+  assert.equal(compatible('infant', { E: 2, V: 4, M: 5 }), false, 'crying untouched, but eyes closed to sound');
 });
 
 test('every NT cause has a matching call on both scales', () => {
