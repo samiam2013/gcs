@@ -1,6 +1,6 @@
 // Caches the app so it works offline. See docs/decisions/0004-local-only-storage-and-offline.md
 // VERSION is a hash of the files below. `node --test` fails with the right value when they change.
-const VERSION = 'dc30b5df8d55';
+const VERSION = 'fe9423603b0c';
 const ASSETS = [
   './',
   'manifest.webmanifest',

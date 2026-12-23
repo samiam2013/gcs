@@ -144,6 +144,28 @@ function renderAnswer() {
   }
 }
 
+function updateSubmit() {
+  if (mode !== 'scenario') return;
+  const data = new FormData($('answer'));
+  $('answer').querySelector('[type=submit]').disabled = !COMPONENTS.every((c) => data.has(c));
+}
+
+/** Redraws the answer form for changed options, keeping what the user has entered. */
+function refreshAnswer() {
+  const form = $('answer');
+  const entered = [...new FormData(form)];
+  renderAnswer();
+  for (const [name, value] of entered) form.elements[name].value = value;
+  updateSubmit();
+}
+
+/** Whether the current question could still be asked with the chosen scales and NT setting. */
+function stillFits() {
+  const { scales, nt } = options();
+  const scores = mode === 'drill' ? [current.answer] : Object.values(current.answer);
+  return scales.includes(current.scale) && (nt || !scores.includes(NT));
+}
+
 function explain(c, given, answer, detail) {
   const right = given === answer;
   const { label } = criterion(current.scale, c, answer);
@@ -269,17 +291,19 @@ $('answer').addEventListener('submit', (event) => {
   }
 });
 
-$('answer').addEventListener('change', () => {
-  if (mode !== 'scenario') return;
-  const data = new FormData($('answer'));
-  const submit = $('answer').querySelector('[type=submit]');
-  if (submit) submit.disabled = !COMPONENTS.every((c) => data.has(c));
-});
+$('answer').addEventListener('change', updateSubmit);
 
 $('options').addEventListener('change', (event) => {
   // At least one scale must stay selected.
-  if (!options().scales.length) event.target.checked = true;
-  next({ focus: false });
+  if (!options().scales.length) {
+    event.target.checked = true;
+    return;
+  }
+  $('timer').hidden = !$('opt-timer').checked;
+  showTime();
+  if (!answering) return; // leave the feedback up; the next question uses the new options
+  if (stillFits()) refreshAnswer();
+  else next({ focus: false });
 });
 
 // Time away from the page does not count.
