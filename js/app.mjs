@@ -147,9 +147,13 @@ function renderAnswer() {
 function explain(c, given, answer, detail) {
   const right = given === answer;
   const { label } = criterion(current.scale, c, answer);
+  // Typed documentation can hold a score that does not exist.
+  const exists = given === NT || scoresFor(current.scale, c).includes(given);
+  const yours = given === undefined ? ''
+    : exists ? ` Your answer: ${given}.` : ` ${COMPONENT_NAMES[c]} has no score of ${given}.`;
   const block = el('div', {},
     el('p', { className: `verdict ${right ? 'right' : 'wrong'}` },
-      right ? `✓ ${COMPONENT_NAMES[c]} ${answer}: ${label}` : `✗ ${COMPONENT_NAMES[c]} is ${answer}: ${label}.${given === undefined ? '' : ` Your answer: ${given}.`}`),
+      right ? `✓ ${COMPONENT_NAMES[c]} ${answer}: ${label}` : `✗ ${COMPONENT_NAMES[c]} is ${answer}: ${label}.${yours}`),
     el('p', {}, detail.why));
   if (mode === 'drill' && detail.confusedWith) {
     const other = criterion(current.scale, c, detail.confusedWith);
