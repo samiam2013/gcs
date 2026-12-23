@@ -78,7 +78,7 @@ function renderDocument(form) {
     autocomplete: 'off', autocapitalize: 'characters', spellcheck: false,
   });
   input.setAttribute('aria-describedby', 'doc-hint');
-  const hint = 'Give each component and the total, such as E4 V5 M6 = 15.'
+  const hint = 'Give each component, such as E4 V5 M6. You can add the total: E4 V5 M6 = 15.'
     + ($('opt-nt').checked ? ' Use NT for a component you cannot test, such as VNT.' : '');
   form.replaceChildren(
     el('div', {},

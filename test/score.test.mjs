@@ -30,7 +30,8 @@ test('separates scoring, arithmetic and format errors', () => {
   assert.deepEqual(kinds('E3 V3 M4 = 11'), ['arithmetic']);
   assert.deepEqual(kinds('E3 V3 M5 = 11'), ['scoring']);
   assert.deepEqual(kinds('E3 V3 M5 = 10'), ['scoring', 'arithmetic']);
-  assert.deepEqual(kinds('E3 V3 M4'), ['format']);
+  assert.deepEqual(kinds('E3 V3 M4'), [], 'the total is optional');
+  assert.deepEqual(kinds('10'), ['format', 'format', 'format'], 'a total alone is not enough');
   assert.deepEqual(kinds('E3 M4 = 10'), ['format']);
   assert.deepEqual(kinds('E3 E3 V3 M4 = 10'), ['format']);
   assert.deepEqual(kinds('E3 V3 M4 = 10 ok'), ['format']);

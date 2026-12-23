@@ -56,7 +56,7 @@ export function parse(text) {
 }
 
 /**
- * Checks typed documentation against the answer.
+ * Checks typed documentation against the answer. The total is optional, but must be right if given.
  * Each issue has a kind: 'format', 'scoring' or 'arithmetic'.
  */
 export function checkDocumentation(text, answer, scale) {
@@ -81,9 +81,7 @@ export function checkDocumentation(text, answer, scale) {
     const sum = total(parsed.scores); // the user's own scores, so one mistake is not counted twice
     if (sum === null && parsed.total !== null) {
       issues.push({ kind: 'format', message: 'Leave out the total when a component is NT.' });
-    } else if (sum !== null && parsed.total === null) {
-      issues.push({ kind: 'format', message: 'The total is missing.' });
-    } else if (sum !== parsed.total) {
+    } else if (parsed.total !== null && sum !== parsed.total) {
       issues.push({ kind: 'arithmetic', message: `Your scores add up to ${sum}, not ${parsed.total}.` });
     }
   }
