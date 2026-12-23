@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMPONENTS, NT, SCALES, scoresFor } from '../js/scales.mjs';
 import { FINDINGS, NT_CAUSES } from '../js/findings.mjs';
-import { CALLS, combinations, compatible, makeDrill, makeScenario } from '../js/generate.mjs';
+import { CALLS, combinations, compatible, findingById, makeDrill, makeScenario } from '../js/generate.mjs';
 import { checkDocumentation, format, total } from '../js/score.mjs';
 
 // Small seeded generator (mulberry32), so failures are repeatable.
@@ -70,6 +70,11 @@ test('generated scenarios are consistent', () => {
     assert.equal(checkDocumentation(format(s.answer), s.answer, s.scale).ok, true);
   }
   assert.equal(totals.size, 14); // 3 to 15, and null
+});
+
+test('findings can be looked up by id', () => {
+  for (const { id } of [...FINDINGS, ...NT_CAUSES]) assert.doesNotMatch(findingById(id).text, /[{}]/, id);
+  assert.equal(findingById('removed'), null);
 });
 
 test('options are respected and recent findings avoided', () => {

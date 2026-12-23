@@ -1,10 +1,12 @@
 // UI only. Scoring and content live in the other modules.
 import { COMPONENTS, COMPONENT_NAMES, NT, SCALES, scoresFor } from './scales.mjs';
-import { makeDrill, makeScenario } from './generate.mjs';
+import { findingById, makeDrill, makeScenario } from './generate.mjs';
 import { checkDocumentation, format, total } from './score.mjs';
 import { average, createStopwatch, formatTime } from './timer.mjs';
+import { createStore, mostMissed } from './stats.mjs';
 
 const RECENT_LIMIT = 24;
+const MISSED_LIMIT = 5;
 const $ = (id) => document.getElementById(id);
 
 let mode = 'scenario'; // 'scenario', 'drill' or 'document'
@@ -14,6 +16,7 @@ let recent = [];
 const stopwatch = createStopwatch(() => performance.now());
 const times = { scenario: [], drill: [], document: [] }; // this session only, in milliseconds
 let answering = false;
+const store = createStore(() => window.localStorage);
 
 /** Creates an element. Text is always set as text, never as HTML. */
 function el(tag, props = {}, ...children) {
@@ -165,11 +168,19 @@ function showFeedback(given, doc = null) {
   const answer = scenario ? current.answer : { [current.component]: current.answer };
   const asked = Object.keys(answer);
   const correct = asked.filter((c) => given[c] === answer[c]).length;
+  const detail = (c) => (scenario ? current.details[c] : current.finding);
+
+  // A component left out of typed documentation is a format slip, not a wrong score.
+  const scored = asked.filter((c) => given[c] !== undefined);
+  if (scored.length) {
+    store.add(scored.map((c) => ({ component: c, id: detail(c).id, right: given[c] === answer[c] })));
+    renderStats();
+  }
 
   const verdict = doc ? !doc.issues.length : correct === asked.length;
   const heading = el('h2', { id: 'result', tabIndex: -1 },
     mode === 'scenario' ? `${correct} of 3 correct` : verdict ? 'Correct' : 'Not quite');
-  const blocks = asked.map((c) => explain(c, given[c], answer[c], scenario ? current.details[c] : current.finding));
+  const blocks = asked.map((c) => explain(c, given[c], answer[c], detail(c)));
 
   // Scoring mistakes are covered by the component blocks above.
   const writing = doc ? doc.issues.filter((issue) => issue.kind !== 'scoring') : [];
@@ -195,6 +206,48 @@ function showFeedback(given, doc = null) {
   $('answer').hidden = true;
   $('feedback').hidden = false;
   heading.focus();
+}
+
+function describeMissed({ id, seen, missed }) {
+  const finding = findingById(id);
+  if (!finding) return null; // removed from the bank since it was saved
+  const answer = finding.score
+    ? `${COMPONENT_NAMES[finding.component]} ${finding.score}: ${criterion(finding.scale, finding.component, finding.score).label}`
+    : `${finding.components.map((c) => COMPONENT_NAMES[c]).join(', ')} ${NT}`;
+  return el('li', {}, finding.text, el('br'),
+    el('span', { className: 'older' }, `${answer}. Missed ${missed} of ${seen}.`));
+}
+
+function renderStats() {
+  const stats = store.read();
+  const body = $('stats-body');
+  if (COMPONENTS.every((c) => stats.components[c].asked === 0)) {
+    body.replaceChildren(el('p', {}, 'Answer a question to see your accuracy here.'));
+    return;
+  }
+  const row = (cells, first = 'td') => el('tr', {},
+    ...cells.map((cell, i) => el(i === 0 ? 'th' : first, { scope: i === 0 && first === 'td' ? 'row' : 'col' }, String(cell))));
+  const table = el('table', {},
+    el('thead', {}, row(['Component', 'Correct', 'Accuracy'], 'th')),
+    el('tbody', {}, ...COMPONENTS.map((c) => {
+      const { asked, right } = stats.components[c];
+      return row([COMPONENT_NAMES[c], `${right} of ${asked}`, asked ? `${Math.round((100 * right) / asked)}%` : '–']);
+    })));
+
+  const missed = mostMissed(stats).map(describeMissed).filter(Boolean).slice(0, MISSED_LIMIT);
+  const reset = el('button', { type: 'button', id: 'stats-reset' }, 'Reset progress');
+  reset.addEventListener('click', () => {
+    if (!window.confirm('Delete your saved progress? This cannot be undone.')) return;
+    store.reset();
+    renderStats();
+    $('stats').querySelector('summary').focus();
+  });
+  body.replaceChildren(table,
+    ...(missed.length ? [el('h3', {}, 'Most missed'), el('ol', {}, ...missed)] : []),
+    el('p', { className: 'older' }, store.isSaved()
+      ? 'Saved only in this browser.'
+      : 'This browser is blocking storage, so progress will be lost when you close the page.'),
+    reset);
 }
 
 $('answer').addEventListener('submit', (event) => {
@@ -230,6 +283,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) stopwatch.pause();
   else if (answering) stopwatch.resume();
 });
+// Another tab may have added results.
+window.addEventListener('storage', renderStats);
 setInterval(() => { if (answering && $('opt-timer').checked) showTime(); }, 250);
 
 for (const button of document.querySelectorAll('[data-mode]')) {
@@ -243,3 +298,4 @@ for (const button of document.querySelectorAll('[data-mode]')) {
 }
 
 next({ focus: false });
+renderStats();
