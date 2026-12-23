@@ -25,6 +25,7 @@ export function parse(text) {
 
   let rest = text
     .toUpperCase()
+    .replace(/[\u2010-\u2015\u2212]/g, '-') // phone keyboards swap in other dashes
     .replace(/\b(EYES?|VERBAL|MOTOR)\b/g, (word) => word[0])
     .replace(/([EVM])\s*[:=-]?\s*(NT|T(?![A-Z])|\d+)(T(?![A-Z]))?/g, (_, c, value, suffix) => {
       if (c in scores) problems.push(`${COMPONENT_NAMES[c]} is written more than once.`);

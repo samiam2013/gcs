@@ -18,6 +18,7 @@ test('accepts common formats', () => {
   for (const text of [
     'E3 V3 M4 = 10', 'e3v3m4 10', 'GCS 10 (E3 V3 M4)', 'E3, V3, M4: 10/15', 'GCS: 10 E3/V3/M4',
     'M4 V3 E3 = 10', 'Eyes 3, Verbal 3, Motor 4, total 10', 'E-3 V-3 M-4 = 10', 'E3+V3+M4=10', 'GCS=10 E=3 V=3 M=4',
+    'E3 V3 M4 \u2013 10', 'E\u20143 V\u20143 M\u20144 = 10',
   ]) assert.deepEqual(kinds(text), [], text);
   for (const text of ['E4 VNT M6', 'e4vntm6', 'GCS E4 V-NT M6', 'E4 V NT M6']) {
     assert.deepEqual(kinds(text, ntAnswer), [], text);
