@@ -1,6 +1,6 @@
 # GCS Practice
 
-Practice scoring and documenting the Glasgow Coma Scale. Works on a phone, and offline after the first visit.
+Practice scoring and documenting the Glasgow Coma Scale at [gcs.wtf](https://gcs.wtf). Works on a phone, and offline after the first visit.
 
 **For training only.** Follow your course and local protocol when treating patients. The practice findings were written by an AI (Claude) and have not been reviewed by a clinician.
 
